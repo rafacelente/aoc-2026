@@ -1,7 +1,7 @@
 use aoc_2026::file_ops::read_file_to_string;
 use std::collections::HashMap;
 
-fn part1(input: &str) -> u64 {
+fn process(input: &str) -> Vec<(u64, u32)> {
     let mut unique_ids: HashMap<u64, u32> = HashMap::new();
 
     for id in input.lines() {
@@ -9,18 +9,29 @@ fn part1(input: &str) -> u64 {
     }
 
     let mut unique_ids_vec: Vec<(u64, u32)> = unique_ids.into_iter().collect();
-    unique_ids_vec.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
+    unique_ids_vec.sort_by_key(|&(_, count)| count);
+    unique_ids_vec
+}
 
-    let mult: u64 = unique_ids_vec
+fn part1(input: &str) -> u64 {
+    let unique_ids_vec = process(input);
+
+    unique_ids_vec
+        .iter()
+        .rev()
+        .take(3)
+        .map(|(id, _count)| *id)
+        .product()
+}
+
+fn part2(input: &str) -> u64 {
+    let unique_ids_vec = process(input);
+
+    unique_ids_vec
         .iter()
         .take(3)
         .map(|(id, _count)| *id)
-        .product();
-    return mult;
-}
-
-fn part2(_input: &str) -> u64 {
-    0
+        .product()
 }
 
 fn main() {
@@ -36,10 +47,22 @@ mod tests {
     const EXAMPLE: &str = "\
 57
 57
-55";
+57
+55
+55
+55
+56
+56
+1
+2
+3";
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 57 * 55);
+        assert_eq!(part1(EXAMPLE), 57 * 55 * 56);
+    }
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(EXAMPLE), 1 * 2 * 3);
     }
 }
